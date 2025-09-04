@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Report Card</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="card shadow p-4">
+        <h2 class="text-center mb-4">Student Report Card</h2>
+
+        <div class="mb-3">
+            <label class="form-label">Student Name:</label>
+            <input type="text" id="studentName" class="form-control" placeholder="Enter student name">
+        </div>
+
+        <div id="marksSection"></div>
+
+        <button class="btn btn-primary mt-3" onclick="calculateResult()">Generate Report</button>
+
+        <div id="resultSection" class="mt-4"></div>
+    </div>
+</div>
+
+<script>
+    // 1. Subjects in an array
+    const subjects = ["Math", "Science", "English", "Computer", "History"];
+
+    // Generate input fields for each subject
+    let marksHTML = "";
+    subjects.forEach(subject => {
+        marksHTML += `
+            <div class="mb-3">
+                <label class="form-label">${subject} Marks:</label>
+                <input type="number" id="${subject}" class="form-control" min="0" max="100" placeholder="Enter marks">
+            </div>
+        `;
+    });
+    document.getElementById("marksSection").innerHTML = marksHTML;
+
+    // 2. Function to calculate marks & grade
+    function calculateResult() {
+        let name = document.getElementById("studentName").value;
+        let totalMarks = 0;
+        let valid = true;
+
+        subjects.forEach(subject => {
+            let marks = parseInt(document.getElementById(subject).value);
+            if (isNaN(marks) || marks < 0 || marks > 100) {
+                alert(`Please enter valid marks for ${subject} (0-100)`);
+                valid = false;
+                return;
+            }
+            totalMarks += marks;
+        });
+
+        if (!valid) return;
+
+        let percentage = (totalMarks / (subjects.length * 100)) * 100;
+        let grade = "";
+
+        // 3. Grade logic
+        if (percentage >= 90) grade = "A+";
+        else if (percentage >= 80) grade = "A";
+        else if (percentage >= 70) grade = "B";
+        else if (percentage >= 60) grade = "C";
+        else if (percentage >= 50) grade = "D";
+        else grade = "F";
+
+        // 4. Display result
+        document.getElementById("resultSection").innerHTML = `
+            <div class="alert alert-info">
+                <h4>Report for ${name}</h4>
+                <p><strong>Total Marks:</strong> ${totalMarks} / ${subjects.length * 100}</p>
+                <p><strong>Percentage:</strong> ${percentage.toFixed(2)}%</p>
+                <p><strong>Grade:</strong> ${grade}</p>
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>

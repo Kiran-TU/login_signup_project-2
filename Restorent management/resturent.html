@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Menu Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h1 class="mb-4 text-center">Restaurant Menu Management</h1>
+
+    <!-- Form to Add / Update Items -->
+    <div class="card mb-4">
+        <div class="card-header">Menu Item Form</div>
+        <div class="card-body">
+            <form id="menuForm">
+                <input type="hidden" id="editIndex">
+                <div class="mb-3">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" class="form-control" id="itemName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" id="itemDescription" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-control" id="itemCategory" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" class="form-control" id="itemPrice" min="0" step="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Availability</label>
+                    <select class="form-select" id="itemAvailability" required>
+                        <option value="Available">Available</option>
+                        <option value="Unavailable">Unavailable</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitBtn">Add Item</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel Edit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table to Display Menu Items -->
+    <div class="card">
+        <div class="card-header">Menu Items</div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="menuTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== Simulated API Calls =====
+function apiGetAllItems() {
+    return new Promise(resolve => {
+        const items = JSON.parse(localStorage.getItem('menuItems')) || [];
+        setTimeout(() => resolve(items), 300);
+    });
+}
+
+function apiCreateItem(item) {
+    return new Promise(resolve => {
+        let items = JSON.parse(localStorage.getItem('menuItems')) || [];
+        items.push(item);
+        localStorage.setItem('menuItems', JSON.stringify(items));
+        setTimeout(() => resolve(true), 300);
+    });
+}
+
+function apiUpdateItem(index, newItem) {
+    return new Promise(resolve => {
+        let items = JSON.parse(localStorage.getItem('menuItems')) || [];
+        items[index] = newItem;
+        localStorage.setItem('menuItems', JSON.stringify(items));
+        setTimeout(() => resolve(true), 300);
+    });
+}
+
+function apiDeleteItem(index) {
+    return new Promise(resolve => {
+        let items = JSON.parse(localStorage.getItem('menuItems')) || [];
+        items.splice(index, 1);
+        localStorage.setItem('menuItems', JSON.stringify(items));
+        setTimeout(() => resolve(true), 300);
+    });
+}
+
+// ===== UI Functions =====
+function loadMenuItems() {
+    apiGetAllItems().then(items => {
+        const tbody = document.getElementById('menuTableBody');
+        tbody.innerHTML = '';
+        items.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.description}</td>
+                <td>${item.category}</td>
+                <td>$${item.price}</td>
+                <td>${item.availability}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning me-1" onclick="editItem(${index})">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteItem(${index})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+function editItem(index) {
+    apiGetAllItems().then(items => {
+        const item = items[index];
+        document.getElementById('editIndex').value = index;
+        document.getElementById('itemName').value = item.name;
+        document.getElementById('itemDescription').value = item.description;
+        document.getElementById('itemCategory').value = item.category;
+        document.getElementById('itemPrice').value = item.price;
+        document.getElementById('itemAvailability').value = item.availability;
+        document.getElementById('submitBtn').textContent = 'Update Item';
+        document.getElementById('cancelEdit').style.display = 'inline-block';
+    });
+}
+
+function deleteItem(index) {
+    if (confirm('Are you sure you want to delete this item?')) {
+        apiDeleteItem(index).then(() => loadMenuItems());
+    }
+}
+
+// ===== Event Listeners =====
+document.getElementById('menuForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const index = document.getElementById('editIndex').value;
+    const item = {
+        name: document.getElementById('itemName').value,
+        description: document.getElementById('itemDescription').value,
+        category: document.getElementById('itemCategory').value,
+        price: parseFloat(document.getElementById('itemPrice').value).toFixed(2),
+        availability: document.getElementById('itemAvailability').value
+    };
+
+    if (index) {
+        if (confirm('Are you sure you want to update this item?')) {
+            apiUpdateItem(index, item).then(() => {
+                resetForm();
+                loadMenuItems();
+            });
+        }
+    } else {
+        apiCreateItem(item).then(() => {
+            resetForm();
+            loadMenuItems();
+        });
+    }
+});
+
+document.getElementById('cancelEdit').addEventListener('click', function() {
+    resetForm();
+});
+
+function resetForm() {
+    document.getElementById('menuForm').reset();
+    document.getElementById('editIndex').value = '';
+    document.getElementById('submitBtn').textContent = 'Add Item';
+    document.getElementById('cancelEdit').style.display = 'none';
+}
+
+// ===== Initial Load =====
+loadMenuItems();
+</script>
+</body>
+</html>

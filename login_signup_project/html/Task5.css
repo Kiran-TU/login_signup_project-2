@@ -1,0 +1,121 @@
+:root {
+  --nav-height: 60px;
+  --accent: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: var(--accent);
+  background: #000;
+}
+
+/* Navigation */
+.nav {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* keeps items on the left */
+  gap: 28px;
+  padding: 0 40px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+}
+
+.nav .logo {
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+
+.nav .menu {
+  display: flex;
+  gap: 22px;
+  list-style: none;
+}
+
+.nav .menu a {
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  height: 72vh;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* background image + overlay */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(2, 12, 28, 0.55), rgba(2, 12, 28, 0.55)),
+    url('IMG_1627.jpeg') center/cover no-repeat;
+  filter: contrast(1.02) saturate(1.05);
+  z-index: 0;
+}
+
+/* center content */
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 64px;
+  margin-bottom: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.cta {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  color: var(--accent);
+  background: transparent;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 4px;
+  transition: background 0.18s, transform 0.12s;
+}
+
+.cta:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
+/* small screens */
+@media (max-width: 800px) {
+  h1 {
+    font-size: 36px;
+  }
+  .nav {
+    padding: 0 18px;
+  }
+  .hero {
+    height: 58vh;
+  }
+}

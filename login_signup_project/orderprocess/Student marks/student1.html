@@ -1,0 +1,190 @@
+
+
+
+
+__________________________________________
+
+<!-- create a simple javascript program for order processing
+ 
+1. Stores menu items with prices (data types : strings , numbers , array and objects).
+
+2. Take a customer's order (conditional statement)
+
+If customer orders more that 3 items then apply 10% discount
+3. Calculates the total price with discounts if applicable(operators)
+
+4. Loops through orders to display them 
+display the final bill in JSON format
+
+Bootstrap is the customized which is predefined classes are given 
+
+Bootstrap can be embed by downloading the files or the software or you can use cdn links but for this internet connectivity is required
+custom css 
+-->
+<!--<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+      Bootstrap cdn link added of css
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+
+     <!-- custom stylesheet i.e style.css is added
+     <link ref="stylesheet" href="style.css">
+</head>
+<body class="bg-info-subtle">
+
+    <div class="container mt-5">
+     <h1 class="text-center text-brown-mb-4"> Student Report System</h1>
+ 
+        <div class="card shadow p-4">
+            <form id="marksForm">
+                <label>Enter Marks (Example: Maths:80, Physics:90, Biology:85, ComputerScience:95)</label><br>
+                <input type="text" id="marksInput" style="width: 400px;">
+                <button type="submit">Generate Report</button>
+            </form>
+            
+            
+
+         </div >
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+    <script src="studentprocess.js"></script>
+</body>
+</html>-->
+
+<!-- change this project to student report card (in array (subject)))calculate the marks and grades-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Report Card</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #74ebd5, #ACB6E5);
+            min-height: 100vh;
+        }
+        .card {
+            border-radius: 15px;
+        }
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .result-section {
+            display: none; /* hidden until generated */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow p-4">
+                <h2 class="text-center text-primary mb-4">📄 Student Report Card Generator</h2>
+
+                <form id="marksForm">
+                    <div class="mb-3">
+                        <label class="form-label">Student Name:</label>
+                        <input type="text" id="studentName" class="form-control" placeholder="Enter student name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Enter Marks:</label>
+                        <input type="text" id="marksInput" class="form-control" placeholder="Example: Maths:80, Physics:90, Biology:85, ComputerScience:95" required>
+                        <div class="form-text">Enter in format: Subject:Marks, separated by commas.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Generate Report</button>
+                </form>
+
+                <div id="resultSection" class="result-section mt-4">
+                    <h4 class="text-center text-dark mb-3">Report Card</h4>
+                    <table class="table table-bordered text-center">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Marks Obtained</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksTableBody"></tbody>
+                    </table>
+
+                    <div class="alert alert-info text-center">
+                        <p><strong>Total Marks:</strong> <span id="totalMarks"></span></p>
+                        <p><strong>Percentage:</strong> <span id="percentage"></span></p>
+                        <p><strong>Grade:</strong> <span id="grade"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("marksForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const subjects = {
+        Maths: 100,
+        Physics: 100,
+        Biology: 100,
+        ComputerScience: 100
+    };
+
+    let name = document.getElementById("studentName").value;
+    let marksInput = document.getElementById("marksInput").value;
+    let marksArray = marksInput.split(",");
+    let studentMarks = {};
+    let totalMarks = 0;
+    let maxTotal = 0;
+
+    for (let i = 0; i < marksArray.length; i++) {
+        let [subject, mark] = marksArray[i].split(":");
+        subject = subject.trim();
+        mark = parseFloat(mark);
+
+        if (subjects[subject] !== undefined && !isNaN(mark) && mark >= 0 && mark <= subjects[subject]) {
+            studentMarks[subject] = mark;
+            totalMarks += mark;
+            maxTotal += subjects[subject];
+        } else {
+            alert(`Invalid entry for ${subject}`);
+            return;
+        }
+    }
+
+    let percentage = (totalMarks / maxTotal) * 100;
+    let grade = (percentage >= 90) ? "A+" :
+                (percentage >= 80) ? "A" :
+                (percentage >= 70) ? "B" :
+                (percentage >= 60) ? "C" :
+                (percentage >= 50) ? "D" : "F";
+
+    // Fill table dynamically
+    let tableBody = "";
+    for (let subject in studentMarks) {
+        tableBody += `<tr><td>${subject}</td><td>${studentMarks[subject]}</td></tr>`;
+    }
+    document.getElementById("marksTableBody").innerHTML = tableBody;
+
+    // Show totals
+    document.getElementById("totalMarks").textContent = `${totalMarks} / ${maxTotal}`;
+    document.getElementById("percentage").textContent = `${percentage.toFixed(2)}%`;
+    document.getElementById("grade").textContent = grade;
+
+    // Show result section
+    document.getElementById("resultSection").style.display = "block";
+});
+</script>
+
+</body>
+</html>
+
+

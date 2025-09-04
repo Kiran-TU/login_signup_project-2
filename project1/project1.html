@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List & Calculator</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    body {
+        background: linear-gradient(to right, #74ebd5, #ACB6E5);
+        min-height: 100vh;
+    }
+    header {
+        background: #0d6efd;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.2rem;
+    }
+    .card {
+        border-radius: 12px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <span>🕒 Current Time: <span id="timer"></span></span>
+</header>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- Todo List Section -->
+        <div class="col-md-6">
+            <div class="card shadow p-4">
+                <h3 class="text-primary mb-3">📝 Todo List</h3>
+                <div class="input-group mb-3">
+                    <input type="text" id="taskInput" class="form-control" placeholder="Enter a task">
+                    <button class="btn btn-success" id="addTaskBtn">Add</button>
+                    <button class="btn btn-danger" id="removeTaskBtn">Remove</button>
+                </div>
+                <ul id="taskList" class="list-group"></ul>
+            </div>
+        </div>
+
+        <!-- Calculator Section -->
+        <div class="col-md-6">
+            <div class="card shadow p-4">
+                <h3 class="text-primary mb-3">🧮 Calculator</h3>
+                <div class="mb-3">
+                    <input type="number" id="num1" class="form-control" placeholder="Enter first number">
+                </div>
+                <div class="mb-3">
+                    <input type="number" id="num2" class="form-control" placeholder="Enter second number">
+                </div>
+                <div class="mb-3">
+                    <select id="operation" class="form-select">
+                        <option value="+">Addition (+)</option>
+                        <option value="-">Subtraction (-)</option>
+                        <option value="*">Multiplication (*)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-100" id="calcBtn">Calculate</button>
+                <div class="alert alert-info text-center mt-3" id="calcResult">Result will appear here</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Live Timer
+function updateTimer() {
+    document.getElementById("timer").textContent = new Date().toLocaleTimeString();
+}
+setInterval(updateTimer, 1000);
+updateTimer();
+
+// Closure for Todo List
+function todoManager() {
+    let tasks = [];
+    return {
+        addTask: function(task) {
+            if (task) tasks.push(task);
+        },
+        removeTask: function(task) {
+            tasks = tasks.filter(t => t.toLowerCase() !== task.toLowerCase());
+        },
+        getTasks: function() {
+            return tasks;
+        }
+    };
+}
+
+const todo = todoManager();
+
+// Event Listeners for Todo
+document.getElementById("addTaskBtn").addEventListener("click", () => {
+    let task = document.getElementById("taskInput").value.trim();
+    todo.addTask(task);
+    document.getElementById("taskInput").value = "";
+    displayTasks();
+});
+
+document.getElementById("removeTaskBtn").addEventListener("click", () => {
+    let task = document.getElementById("taskInput").value.trim();
+    todo.removeTask(task);
+    document.getElementById("taskInput").value = "";
+    displayTasks();
+});
+
+function displayTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+    todo.getTasks().forEach(task => {
+        let li = document.createElement("li");
+        li.textContent = task;
+        li.className = "list-group-item";
+        list.appendChild(li);
+    });
+}
+
+// Calculator with Arrow Functions
+const add = (a, b) => a + b;
+const subtract = (a, b) => a - b;
+const multiply = (a, b) => a * b;
+
+document.getElementById("calcBtn").addEventListener("click", () => {
+    let num1 = parseFloat(document.getElementById("num1").value);
+    let num2 = parseFloat(document.getElementById("num2").value);
+    let operation = document.getElementById("operation").value;
+
+    let result;
+    if (isNaN(num1) || isNaN(num2)) {
+        result = "Please enter valid numbers!";
+    } else {
+        switch (operation) {
+            case "+": result = add(num1, num2); break;
+            case "-": result = subtract(num1, num2); break;
+            case "*": result = multiply(num1, num2); break;
+        }
+    }
+    document.getElementById("calcResult").textContent = "Result: " + result;
+});
+</script>
+
+</body>
+</html>
